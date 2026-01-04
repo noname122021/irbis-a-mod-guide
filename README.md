@@ -8,13 +8,18 @@ Welcome to the comprehensive guide for modifying and repurposing the Irbis-A sma
 
 ## 📕 Documentation Sections
 
+### Core Guides
 1.  **[Rooting Guide](./rooting_guide.md)** - How to get root access using the Amlogic update utility.
 2.  **[Hardware Control: Audio](./audio_control.md)** - Recording from the mic array and playing sounds.
-3.  **[Hardware Control: LEDs](./led_control.md)** - Managing the RGB ring and animations.
+3.  **[Hardware Control: LEDs](./led_control.md)** - Complete guide to RGB ring control (basic to advanced).
 4.  **[Hardware Control: Buttons](./button_handling.md)** - Handling physical button events.
 5.  **[Network & Connectivity](./network_guide.md)** - WiFi configuration and Bluetooth fixes.
 6.  **[Advanced: Firmware Modification](./firmware_mod_guide.md)** - Manual UBIFS editing and repacking.
 7.  **[Software Development](./development_guide.md)** - Disabling Alice and running custom apps.
+8.  **[Compilation Guide](./compilation_guide.md)** - Building Python/MPD with Buildroot.
+
+### Technical References
+9. **[Lessons Learned](./lessons_learned.md)** - Summary of hardware hacking experiments, failures, and best practices.
 
 ---
 
@@ -46,5 +51,5 @@ Special thanks to the researchers and authors who made this project possible:
 ---
 
 ## 📜 Legal & Tools
-*   **License**: This project is licensed under the [MIT License](./LICENSE).
+*   **License**: This project is licensed under the [MIT License](./license.txt).
 *   **Tools**: Flashing tools and images are available in the [tools/](./tools/) directory.

@@ -1,73 +1,52 @@
 # Irbis-A: Audio Control Guide (Microphone & Speaker)
 [← Back to Index](./README.md)
 
-The Irbis-A uses a customized ALSA-based audio system on an Amlogic A113X SoC. This guide explains how to capture audio from the microphone array and play sounds through the speaker.
+The Irbis-A uses an Amlogic A113X SoC with a DU561 DAC. A critical feature of this device is that **AUX and Bluetooth are software-switched**, not hard-wired.
 
-## 1. Hardware Details
-*   **Speaker**: Mono speaker, appearing as a standard ALSA output device.
-*   **Microphone Array**: 2 physical microphones mapped as an 8-channel interface.
-*   **Audio Engine**: `audiod` daemon manages VQE (Voice Quality Enhancement) using Fraunhofer libraries.
+## 1. Playback (Speaker)
+*   **Device**: `hw:0,0`
+*   **Tool**: `/system/workdir/bin/aplay`
+*   **Environment**: Requires `export LD_LIBRARY_PATH=/system/vendor/quasar/libs:$LD_LIBRARY_PATH`.
+*   **Formats**: The hardware prefers **S16_LE**. Many system `.wav` files are actually 8-bit or MP3s and may fail with `aplay`.
 
-## 2. Using the Speaker (Playback)
+## 2. The AUX & Bluetooth "Trap"
+If you disable Yandex services (`audiod`, `maind`), **AUX and Bluetooth will stop working**.
 
-Standard `aplay` from the Linkplay environment is used for playback.
+### Why?
+The audio input routing is managed by the `audiod` daemon via I2C commands to the DAC:
+1.  **AUX Detection**: When a cable is inserted, a button event (`123`) is generated. `audiod` catches this and switches the DAC to "Line-In" mode.
+2.  **Bluetooth Routing**: Bluetooth audio is handled by the `bsa_server` and routed to ALSA by `audiod`.
 
-### Basic Playback
+### Solution:
+To keep AUX/BT working while using your own software, you must either keep `audiod` running or manually send I2C commands to the DAC chip.
+
+---
+
+## 3. Recording (Microphones)
+The device has 2 mics but captures **8 channels**.
+*   **Device**: `hw:0,1`
+*   **Command**:
+    ```bash
+    /system/workdir/bin/arecord -Dhw:0,1 -r 48000 -f S16_LE -c 8 /tmp/capture.wav
+    ```
+*   **Critical**: You must use **8 channels** and **48kHz** to avoid high-pitched or distorted audio.
+
+---
+
+## 4. Volume Control
+Managed via `amixer`:
 ```bash
-/system/workdir/bin/aplay /path/to/your_file.wav
-```
-
-### Volume Control
-Volume is managed via `amixer`. 
-```bash
-# Set Master volume to 80%
-/system/workdir/bin/amixer sset 'Master' 80%
-
-# List all controls
-/system/workdir/bin/amixer scontrols
+/system/workdir/bin/amixer sset 'TDMOUT_A GAIN CH0' 80%
 ```
 
 ---
 
-## 3. Using the Microphones (Recording)
-
-Recording on this device is tricky because it requires capturing 8 channels simultaneously to function correctly.
-
-### Basic Capture
-Use the command found in the `factory_test` binary strings:
-```bash
-arecord -Dhw:0,1 -r 48000 -f S16_LE -c 8 /tmp/capture.wav
-```
-*   `-Dhw:0,1`: Specifies card 0, device 1 (The PDM/TDM mic array).
-*   `-r 48000`: Sample rate must match the hardware configuration.
-*   `-c 8`: **CRITICAL**. You must request 8 channels even though there are only 2 physical mics.
-
-### Stream to Server (e.g., Home Assistant)
-To use the speaker as a remote microphone (satellite), you can pipe the raw output.
-```bash
-arecord -Dhw:0,1 -r 48000 -f S16_LE -c 8 -t raw | socat - TCP:<YOUR_SERVER_IP>:<PORT>
-```
-
----
-
-## 4. Advanced Configuration
-
-### `audiod` Configuration
-The behavior of the audio daemon is defined in `/system/vendor/quasar/quasar.cfg`:
+## 5. Configuration (quasar.cfg)
+Default settings for `audiod`:
 ```json
 "audiod": {
-    "port": 9876,
-    "linkplayDevice": "TDMC",
-    "periodSize": 1024,
-    "VQEtype": "fraunhofer",
     "cardNumber": 0,
-    "deviceNumber": 2
+    "deviceNumber": 0,
+    "VQEtype": "fraunhofer"
 }
 ```
-You can temporarily stop `audiod` to free up the hardware if you encounter "device busy" errors:
-```bash
-killall audiod
-```
-
-### Sampling Rate Issues
-If your TTS sounds "cartoonish" (pitched up), it usually means the software is playing at 16kHz while the hardware is configured for 48kHz (or vice versa). Ensure your playback software matches the ALSA period/rate configuration.
