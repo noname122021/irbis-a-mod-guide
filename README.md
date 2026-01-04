@@ -1,6 +1,8 @@
 # Irbis-A Modding Guide
 
-![Irbis-A Smart Speaker](./irbis-image.jpg)
+<p align="center">
+  <img src="./irbis-image.jpg" width="400" alt="Irbis-A Smart Speaker">
+</p>
 
 Welcome to the comprehensive guide for modifying and repurposing the Irbis-A smart speaker (Amlogic A113X).
 
